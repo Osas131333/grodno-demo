@@ -77,7 +77,7 @@
 (function () {
   var fab = document.querySelector('.fab');
   if (!fab || !('IntersectionObserver' in window)) return;
-  var targets = document.querySelectorAll('.hero__cta, .final');
+  var targets = document.querySelectorAll('.hero__cta, .final, .booking');
   if (!targets.length) return;
   var seen = new Map();
   var io = new IntersectionObserver(function (entries) {
@@ -87,4 +87,123 @@
     fab.classList.toggle('is-away', any);
   });
   for (var i = 0; i < targets.length; i++) io.observe(targets[i]);
+})();
+
+// Запись: собираем текст заявки и открываем SMS / WhatsApp на номер сервиса. Сайт ничего не отправляет сам.
+(function () {
+  var form = document.querySelector('form.bk');
+  if (!form) return;
+  var done = document.querySelector('.bk-done');
+  var err = form.querySelector('.bk__error');
+  var H = window.HOURS || null;
+  var KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  var DOW = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'];
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  // Сегодня по Минску
+  function minskToday() {
+    try {
+      var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Minsk', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      var g = function (t) { return +p.filter(function (x) { return x.type === t; })[0].value; };
+      return new Date(Date.UTC(g('year'), g('month') - 1, g('day')));
+    } catch (e) { var d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); }
+  }
+  function fmt(d) { return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); }
+  function parse(s) {
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s);
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+    return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1 ? d : null;
+  }
+  var toMin = function (s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; };
+
+  // Маски: цифры → ДД.ММ.ГГГГ и ЧЧ:ММ
+  form.date.addEventListener('input', function () {
+    var v = form.date.value.replace(/\D/g, '').slice(0, 8);
+    form.date.value = [v.slice(0, 2), v.slice(2, 4), v.slice(4)].filter(Boolean).join('.');
+    hint();
+  });
+  form.time.addEventListener('input', function () {
+    var v = form.time.value.replace(/\D/g, '').slice(0, 4);
+    form.time.value = v.length > 2 ? v.slice(0, 2) + ':' + v.slice(2) : v;
+    hint();
+  });
+  var dayBtns = form.querySelectorAll('[data-add]');
+  for (var i = 0; i < dayBtns.length; i++) dayBtns[i].addEventListener('click', function (e) {
+    var d = minskToday();
+    d.setUTCDate(d.getUTCDate() + +e.currentTarget.getAttribute('data-add'));
+    form.date.value = fmt(d);
+    hint();
+  });
+
+  // Подсказка: часы работы в выбранный день
+  var hintEl = form.querySelector('[data-hours-hint]');
+  function dayHours(d) { return H ? H[KEYS[d.getUTCDay()]] : null; }
+  function hint() {
+    var d = parse(form.date.value);
+    for (var i = 0; i < dayBtns.length; i++) {
+      var x = minskToday(); x.setUTCDate(x.getUTCDate() + +dayBtns[i].getAttribute('data-add'));
+      dayBtns[i].classList.toggle('is-on', !!d && fmt(x) === form.date.value);
+    }
+    if (!d || !H) { hintEl.textContent = ''; return; }
+    var h = dayHours(d);
+    hintEl.textContent = Array.isArray(h) ? 'В ' + DOW[d.getUTCDay()] + ' сервис работает ' + h[0] + '–' + h[1] : 'В ' + DOW[d.getUTCDay()] + ' сервис не работает — выберите другой день';
+    hintEl.classList.toggle('is-warn', !Array.isArray(h));
+  }
+
+  function fail(msg, field) {
+    err.textContent = msg; err.hidden = false;
+    if (field) field.focus();
+    return false;
+  }
+
+  var text = '';
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    var svc = [].map.call(form.querySelectorAll('input[name=svc]:checked'), function (c) { return c.value; });
+    if (!svc.length) return fail('Отметьте, что нужно сделать');
+    var date = form.date.value.trim(), time = form.time.value.trim();
+    var d = null;
+    if (date) {
+      d = parse(date);
+      if (!d) return fail('Дата — в формате ДД.ММ.ГГГГ, например ' + fmt(minskToday()), form.date);
+      if (d < minskToday()) return fail('Эта дата уже прошла', form.date);
+      if (H && !Array.isArray(dayHours(d))) return fail('В этот день сервис не работает — выберите другой', form.date);
+    }
+    if (time) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return fail('Время — в формате ЧЧ:ММ, например 14:30', form.time);
+      var h = d && dayHours(d);
+      if (Array.isArray(h) && (toMin(time) < toMin(h[0]) || toMin(time) >= toMin(h[1]))) return fail('Сервис в этот день работает ' + h[0] + '–' + h[1], form.time);
+    }
+    var when = date ? date + (time ? ', около ' + time : '') : time ? 'около ' + time : 'любое время, подскажите свободное';
+    var lines = [
+      'Здравствуйте! Хочу записаться в ' + form.getAttribute('data-company') + '.',
+      'Нужно: ' + svc.join(', '),
+    ];
+    if (form.car.value.trim()) lines.push('Авто: ' + form.car.value.trim());
+    lines.push('Когда удобно: ' + when);
+    if (form.note.value.trim()) lines.push('Комментарий: ' + form.note.value.trim());
+    if (form.name.value.trim()) lines.push('Меня зовут ' + form.name.value.trim() + '.');
+    text = lines.join('\n');
+
+    done.querySelector('.bk-done__text').textContent = text;
+    var sms = done.querySelector('[data-send=sms]');
+    if (sms) sms.href = 'sms:' + form.getAttribute('data-sms') + '?&body=' + encodeURIComponent(text);
+    var wa = done.querySelector('[data-send=wa]');
+    if (wa) wa.href = form.getAttribute('data-wa') + '?text=' + encodeURIComponent(text);
+    form.hidden = true; done.hidden = false;
+    done.querySelector('.bk-done__title').focus && done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
+  done.querySelector('[data-edit]').addEventListener('click', function () {
+    done.hidden = true; form.hidden = false;
+    form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  done.querySelector('[data-copy]').addEventListener('click', function (e) {
+    var b = e.currentTarget;
+    var ok = function () { b.textContent = 'Скопировано'; setTimeout(function () { b.textContent = 'Скопировать текст'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () {});
+    else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); }
+  });
 })();
