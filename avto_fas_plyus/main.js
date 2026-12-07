@@ -133,13 +133,38 @@
       if (!c || !c.intake || !c.tariffs) return;
       c.tariffs.items.forEach(function (i) { ids[i.name.toLowerCase()] = i.id; });
       mode = 'cabinet';
-      var ph = form.querySelector('[data-cabinet-only]');
-      if (ph) ph.hidden = false;
+      [].forEach.call(form.querySelectorAll('[data-cabinet-only]'), function (x) { x.hidden = false; });
       form.querySelector('.bk__submit').textContent = 'Отправить заявку';
       var lead = document.querySelector('.booking__lead');
       if (lead) lead.textContent = 'Отметьте, что нужно, и отправьте заявку — мастер перезвонит и подтвердит время.';
     }).catch(function () {});
   }
+  // Сжимаем фото на устройстве: до 1600 px, JPEG — так проходит лимит 1,5 МБ
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        (function tryQ(qs) {
+          c.toBlob(function (bl) {
+            if (bl && bl.size <= 1.4 * 1024 * 1024) return res(bl);
+            if (qs.length > 1) return tryQ(qs.slice(1));
+            var e = new Error('Фото слишком большое'); e.photo = true; rej(e);
+          }, 'image/jpeg', qs[0]);
+        })([0.82, 0.65, 0.5]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); var e = new Error('Не получилось прочитать фото — выберите JPEG или PNG'); e.photo = true; rej(e); };
+      img.src = url;
+    });
+  }
+  if (form.photos) form.photos.addEventListener('change', function () {
+    var n = form.photos.files.length, h = form.querySelector('[data-photos-hint]');
+    if (h) h.textContent = n > 5 ? 'Выбрано ' + n + ' — можно не больше 5' : n ? 'Выбрано фото: ' + n : 'Например, шина, диск или ошибка на панели. Можно без фото.';
+  });
   var H = window.HOURS || null;
   var KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   var DOW = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'];
@@ -154,11 +179,16 @@
     } catch (e) { var d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); }
   }
   function fmt(d) { return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); }
+  // Принимаем 16.12.2026, 16.12.26 и 16.12 (без года — ближайшее такое число)
   function parse(s) {
-    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s);
+    var m = /^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2}|\d{4}))?$/.exec(String(s).trim());
     if (!m) return null;
-    var d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
-    return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1 ? d : null;
+    var today = minskToday();
+    var y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : today.getUTCFullYear();
+    var d = new Date(Date.UTC(y, +m[2] - 1, +m[1]));
+    if (d.getUTCDate() !== +m[1] || d.getUTCMonth() !== +m[2] - 1) return null;
+    if (!m[3] && d < today) d.setUTCFullYear(y + 1);
+    return d;
   }
   var toMin = function (s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; };
 
@@ -167,6 +197,10 @@
     var v = form.date.value.replace(/\D/g, '').slice(0, 8);
     form.date.value = [v.slice(0, 2), v.slice(2, 4), v.slice(4)].filter(Boolean).join('.');
     hint();
+  });
+  form.date.addEventListener('blur', function () {
+    var d = parse(form.date.value);
+    if (d) { form.date.value = fmt(d); hint(); }
   });
   form.time.addEventListener('input', function () {
     var v = form.time.value.replace(/\D/g, '').slice(0, 4);
@@ -212,7 +246,8 @@
     var d = null;
     if (date) {
       d = parse(date);
-      if (!d) return fail('Дата — в формате ДД.ММ.ГГГГ, например ' + fmt(minskToday()), form.date);
+      if (!d) return fail('Дата — например ' + fmt(minskToday()) + ' или ' + fmt(minskToday()).slice(0, 5), form.date);
+      form.date.value = date = fmt(d);
       if (d < minskToday()) return fail('Эта дата уже прошла', form.date);
       if (H && !Array.isArray(dayHours(d))) return fail('В этот день сервис не работает — выберите другой', form.date);
     }
@@ -241,8 +276,13 @@
         var btn = form.querySelector('.bk__submit');
         btn.disabled = true; btn.textContent = 'Отправляю…';
         var fd = new FormData();
+        var pics = [].slice.call(form.photos && form.photos.files || []);
         fd.set('data', JSON.stringify({ name: name, phone: phone, contact: 'call', car: form.car.value.trim(), desired_time: when, wishes: form.note.value.trim(), items: items }));
-        fetch(cab + '/api/requests', { method: 'POST', body: fd }).then(function (r) {
+        if (pics.length > 5) { btn.disabled = false; btn.textContent = 'Отправить заявку'; return fail('Не больше 5 фото', form.photos); }
+        Promise.all(pics.map(shrink)).then(function (blobs) {
+          blobs.forEach(function (bl) { fd.append('photos', bl, 'photo.jpg'); });
+          return fetch(cab + '/api/requests', { method: 'POST', body: fd });
+        }).then(function (r) {
           return r.json().then(function (j) { return { ok: r.ok, j: j }; });
         }).then(function (res) {
           btn.disabled = false; btn.textContent = 'Отправить заявку';
@@ -252,6 +292,7 @@
           top();
         }).catch(function (x) {
           btn.disabled = false; btn.textContent = 'Отправить заявку';
+          if (x && x.photo) return fail(x.message + ' или уберите его', form.photos);
           mode = 'manual';
           fail((x && x.message ? x.message + '. ' : '') + 'Отправьте заявку по SMS — нажмите кнопку ещё раз');
           form.querySelector('.bk__submit').textContent = 'Составить заявку';

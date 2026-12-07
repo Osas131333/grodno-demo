@@ -399,6 +399,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .bk__when { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0 12px; margin-top: 14px; }
 .bk__when .bk__field { margin-bottom: 6px; }
 .bk__hint { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.bk__file { width: 100%; min-height: 44px; font-size: 15px; }
 .bk__hint.is-warn { color: #e5484d; }
 .bk__error { color: #e5484d; margin: 0 0 14px; }
 .bk__submit { width: 100%; }
