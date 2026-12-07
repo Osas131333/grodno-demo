@@ -77,7 +77,7 @@
 (function () {
   var fab = document.querySelector('.fab');
   if (!fab || !('IntersectionObserver' in window)) return;
-  var targets = document.querySelectorAll('.hero__cta, .final, .booking');
+  var targets = document.querySelectorAll('.hero__cta, .final');
   if (!targets.length) return;
   var seen = new Map();
   var io = new IntersectionObserver(function (entries) {
@@ -93,8 +93,42 @@
 (function () {
   var form = document.querySelector('form.bk');
   if (!form) return;
-  var done = document.querySelector('.bk-done');
+  // Окно записи поверх страницы: открывается любой ссылкой на #booking
+  var dlg = document.getElementById('booking');
+  var top = function () { if (dlg.scrollTo) dlg.scrollTo(0, 0); else dlg.scrollTop = 0; };
+  function openBk(e) {
+    if (e) e.preventDefault();
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    top();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#booking"]');
+    if (a) openBk(e);
+  });
+  dlg.addEventListener('click', function (e) {
+    if (e.target === dlg || (e.target.closest && e.target.closest('[data-bk-close]'))) dlg.close ? dlg.close() : dlg.removeAttribute('open');
+  });
+  if (location.hash === '#booking') openBk();
+
+  var done = document.querySelector('.bk-done[data-manual]');
+  var sent = document.querySelector('.bk-sent');
   var err = form.querySelector('.bk__error');
+
+  // Если у сервиса открыт приём заявок в кабинете — отправляем туда; иначе клиент шлёт текст сам (SMS/WhatsApp).
+  var cab = form.getAttribute('data-cabinet');
+  var mode = 'manual', ids = {};
+  if (cab && window.fetch) {
+    fetch(cab + '/api/public/config').then(function (r) { return r.json(); }).then(function (c) {
+      if (!c || !c.intake || !c.tariffs) return;
+      c.tariffs.items.forEach(function (i) { ids[i.name.toLowerCase()] = i.id; });
+      mode = 'cabinet';
+      var ph = form.querySelector('[data-cabinet-only]');
+      if (ph) ph.hidden = false;
+      form.querySelector('.bk__submit').textContent = 'Отправить заявку';
+      var lead = document.querySelector('.booking__lead');
+      if (lead) lead.textContent = 'Отметьте, что нужно, и отправьте заявку — мастер перезвонит и подтвердит время.';
+    }).catch(function () {});
+  }
   var H = window.HOURS || null;
   var KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   var DOW = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'];
@@ -187,18 +221,46 @@
     if (form.name.value.trim()) lines.push('Меня зовут ' + form.name.value.trim() + '.');
     text = lines.join('\n');
 
+    if (mode === 'cabinet') {
+      var name = form.name.value.trim(), phone = form.phone.value.trim();
+      if (!name) return fail('Напишите, как к вам обращаться', form.name);
+      if (!/^\+?[\d\s()-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 9) return fail('Проверьте номер телефона', form.phone);
+      var items = svc.map(function (s) { return { id: ids[s.toLowerCase()], qty: 1 }; });
+      if (items.every(function (i) { return i.id; })) {
+        var btn = form.querySelector('.bk__submit');
+        btn.disabled = true; btn.textContent = 'Отправляю…';
+        var fd = new FormData();
+        fd.set('data', JSON.stringify({ name: name, phone: phone, contact: 'call', car: form.car.value.trim(), desired_time: when, wishes: form.note.value.trim(), items: items }));
+        fetch(cab + '/api/requests', { method: 'POST', body: fd }).then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+        }).then(function (res) {
+          btn.disabled = false; btn.textContent = 'Отправить заявку';
+          if (!res.ok) throw new Error(res.j && res.j.error);
+          sent.querySelector('.bk-sent__text').textContent = 'Номер заявки ' + res.j.id + '. Мастер позвонит на ' + phone + ', чтобы подтвердить время.';
+          form.hidden = true; sent.hidden = false;
+          top();
+        }).catch(function (x) {
+          btn.disabled = false; btn.textContent = 'Отправить заявку';
+          mode = 'manual';
+          fail((x && x.message ? x.message + '. ' : '') + 'Отправьте заявку по SMS — нажмите кнопку ещё раз');
+          form.querySelector('.bk__submit').textContent = 'Составить заявку';
+        });
+        return;
+      }
+    }
+
     done.querySelector('.bk-done__text').textContent = text;
     var sms = done.querySelector('[data-send=sms]');
     if (sms) sms.href = 'sms:' + form.getAttribute('data-sms') + '?&body=' + encodeURIComponent(text);
     var wa = done.querySelector('[data-send=wa]');
     if (wa) wa.href = form.getAttribute('data-wa') + '?text=' + encodeURIComponent(text);
     form.hidden = true; done.hidden = false;
-    done.querySelector('.bk-done__title').focus && done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    top();
   });
 
   done.querySelector('[data-edit]').addEventListener('click', function () {
     done.hidden = true; form.hidden = false;
-    form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    top();
   });
   done.querySelector('[data-copy]').addEventListener('click', function (e) {
     var b = e.currentTarget;
