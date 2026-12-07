@@ -303,6 +303,24 @@ a.hfact:hover b { color: var(--accent); }
 .fab svg { width: 22px; height: 22px; }
 .fab.is-away { transform: translateY(calc(100% + 32px)); opacity: 0; pointer-events: none; }
 
+/* ---------- нижняя панель «Позвонить | Записаться» (мобильная) ---------- */
+.bbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px var(--shadow);
+  transition: transform .25s, opacity .25s;
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .bbar { background: var(--top-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+}
+.bbar .btn { min-height: 48px; padding: 0 12px; }
+.bbar .btn svg { width: 20px; height: 20px; }
+.bbar.is-away, body.bk-open .bbar { transform: translateY(100%); opacity: 0; pointer-events: none; visibility: hidden; }
+/* место под панель: подвал, карта и контакты не прячутся под ней */
+body.has-bbar { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+
 /* ---------- шире ---------- */
 @media (min-width: 640px) {
   .hero__cta { display: flex; flex-wrap: wrap; }
@@ -316,8 +334,8 @@ a.hfact:hover b { color: var(--accent); }
   .top__phone span { display: inline; }
 }
 @media (min-width: 960px) {
-  body { padding-bottom: 0; }
-  .fab { display: none; }
+  body, body.has-bbar { padding-bottom: 0; }
+  .fab, .bbar { display: none; }
   .final__btns { display: flex; flex-wrap: wrap; justify-content: center; max-width: none; }
   .top__nav { display: flex; }
   .hero { padding: 96px 0 88px; }
@@ -338,12 +356,12 @@ a.hfact:hover b { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn, .fab { transition: none; }
+  .btn, .fab, .bbar { transition: none; }
 }
 
 /* фокус с клавиатуры: заметное кольцо, на мятных кнопках — тёмное */
 a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
-.btn--main:focus-visible, .fab:focus-visible, .map__load:focus-visible span { outline-color: var(--focus); box-shadow: 0 0 0 6px var(--accent-ink); }
+.btn--main:focus-visible, .fab:focus-visible, .bbar .btn:focus-visible, .map__load:focus-visible span { outline-color: var(--focus); box-shadow: 0 0 0 6px var(--accent-ink); }
 @media (max-width: 959px) { html { scroll-padding-bottom: 88px; } }
 
 .prices--plain .price__dots { visibility: hidden; }

@@ -73,9 +73,9 @@
   badge.hidden = false;
 })();
 
-// Плавающая кнопка звонка: не дублирует видимые кнопки — прячется, пока на экране кнопки первого экрана или финальный блок.
+// Плавающая кнопка звонка / нижняя панель «Позвонить | Записаться»: не дублирует видимые кнопки — прячется, пока на экране кнопки первого экрана или финальный блок.
 (function () {
-  var fab = document.querySelector('.fab');
+  var fab = document.querySelector('.fab, .bbar');
   if (!fab || !('IntersectionObserver' in window)) return;
   var targets = document.querySelectorAll('.hero__cta, .final');
   if (!targets.length) return;
@@ -99,6 +99,7 @@
   function openBk(e) {
     if (e) e.preventDefault();
     if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    document.body.classList.add('bk-open');
     top();
   }
   document.addEventListener('click', function (e) {
@@ -119,8 +120,10 @@
     next.className += badge.classList.contains('is-open') ? ' is-open' : ' is-closed';
     next.hidden = false;
   }
+  // Нижняя панель возвращается, когда окно закрыто (кнопка, фон, Esc)
+  dlg.addEventListener('close', function () { document.body.classList.remove('bk-open'); });
   dlg.addEventListener('click', function (e) {
-    if (e.target === dlg || (e.target.closest && e.target.closest('[data-bk-close]'))) dlg.close ? dlg.close() : dlg.removeAttribute('open');
+    if (e.target === dlg || (e.target.closest && e.target.closest('[data-bk-close]'))) { if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); document.body.classList.remove('bk-open'); } }
   });
   if (location.hash === '#booking') openBk();
 
