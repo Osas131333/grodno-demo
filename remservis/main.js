@@ -105,7 +105,10 @@
     var a = e.target.closest && e.target.closest('a[href="#booking"]');
     if (!a) return;
     var svc = a.getAttribute('data-svc');
-    if (svc) [].forEach.call(form.querySelectorAll('input[name=svc]'), function (c) { c.checked = c.value === svc; });
+    if (svc) {
+      [].forEach.call(form.querySelectorAll('input[name=svc]'), function (c) { c.checked = c.value === svc; });
+      updateSum();
+    }
     openBk(e);
   });
   // Карточка на первом экране: «открыто сейчас / откроется…» из того же расчёта по часам
@@ -129,10 +132,92 @@
   var cab = form.getAttribute('data-cabinet');
   var mode = 'manual', ids = {}, slotMode = false, slotMin = 30, slotsFor = '';
   var CONTACT = { call: 'звонок', whatsapp: 'WhatsApp', viber: 'Viber', telegram: 'Telegram' };
+
+  // Цены услуг: на чипах (data-price, data-from) и живая сумма под ними
+  var chipsBox = form.querySelector('input[name=svc]');
+  chipsBox = chipsBox && chipsBox.closest('.bk__chips');
+  var sumEl = form.querySelector('[data-sum]');
+  var CUR = 'руб.';
+  function money(n) { return String(Math.round(n * 100) / 100).replace('.', ',') + ' ' + CUR; }
+  // Выбранные услуги: [{ name, price (число или null), from }]
+  function picks() {
+    return [].map.call(form.querySelectorAll('input[name=svc]:checked'), function (c) {
+      var p = c.getAttribute('data-price');
+      return { name: c.value, price: p === null || p === '' || isNaN(+p) ? null : +p, from: c.hasAttribute('data-from') };
+    });
+  }
+  // null, если ни у одной выбранной услуги нет цены
+  function calcSum() {
+    var total = 0, priced = 0, from = false, sel = picks();
+    sel.forEach(function (s) {
+      if (s.price === null) return;
+      total += s.price; priced++;
+      if (s.from) from = true;
+    });
+    if (!priced) return null;
+    var partial = priced < sel.length;
+    return { text: (from || partial ? 'от ' : '') + money(total), partial: partial };
+  }
+  function updateSum() {
+    if (!sumEl) return;
+    var s = calcSum();
+    sumEl.hidden = !s;
+    if (s) sumEl.textContent = 'Предварительно: ' + s.text + (s.partial ? ' + услуги, которые оцениваются при осмотре.' : ' Точную цену назовёт мастер.');
+  }
+  form.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'svc') updateSum();
+  });
+  updateSum();
+
+  // Услуги из кабинета: пересобираем чипы формы и чипы на первом экране; отмеченное сохраняем по названию
+  function rebuildServices(items) {
+    if (!chipsBox) return;
+    var was = {}, any = false;
+    [].forEach.call(form.querySelectorAll('input[name=svc]:checked'), function (c) { was[c.value.toLowerCase()] = true; });
+    chipsBox.innerHTML = '';
+    items.forEach(function (it) {
+      var lab = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
+      lab.className = 'bk__chip';
+      inp.type = 'checkbox'; inp.name = 'svc'; inp.value = it.name;
+      inp.setAttribute('data-price', it.price === null ? '' : String(it.price));
+      if (was[it.name.toLowerCase()]) { inp.checked = true; any = true; }
+      sp.appendChild(document.createTextNode(it.name));
+      if (it.price !== null) {
+        var sm = document.createElement('small');
+        sm.className = 'bk__price';
+        sm.textContent = '· ' + money(it.price);
+        sp.appendChild(document.createTextNode(' '));
+        sp.appendChild(sm);
+      }
+      lab.appendChild(inp); lab.appendChild(sp);
+      chipsBox.appendChild(lab);
+    });
+    if (!any) chipsBox.querySelector('input').checked = true;
+    var tz = document.querySelector('.bk-card__svc');
+    if (tz) {
+      tz.innerHTML = '';
+      items.forEach(function (it) {
+        var a = document.createElement('a');
+        a.className = 'bk-card__chip'; a.href = '#booking';
+        a.setAttribute('data-svc', it.name); a.textContent = it.name;
+        tz.appendChild(a);
+      });
+    }
+    updateSum();
+  }
+
   if (cab && window.fetch) {
     fetch(cab + '/api/public/config').then(function (r) { return r.json(); }).then(function (c) {
-      if (!c || !c.intake || !c.tariffs) return;
-      c.tariffs.items.forEach(function (i) { ids[i.name.toLowerCase()] = i.id; });
+      if (!c || !c.tariffs || !c.tariffs.items || !c.tariffs.items.length) return;
+      var items = c.tariffs.items.filter(function (i) { return i && i.name; }).map(function (i) {
+        var p = i.price === null || i.price === undefined || i.price === '' ? null : Number(i.price);
+        return { id: i.id, name: String(i.name), price: p === null || isNaN(p) || p < 0 ? null : p };
+      });
+      if (!items.length) return;
+      if (!c.tariffs.currency || c.tariffs.currency === 'BYN') CUR = 'руб.'; else CUR = c.tariffs.currency;
+      items.forEach(function (i) { ids[i.name.toLowerCase()] = i.id; });
+      rebuildServices(items);
+      if (!c.intake) return;
       mode = 'cabinet';
       [].forEach.call(form.querySelectorAll('[data-cabinet-only]'), function (x) { x.hidden = false; });
       form.querySelector('.bk__submit').textContent = 'Отправить заявку';
@@ -370,10 +455,12 @@
     }
     var when = date ? date + (time ? (slotMode ? ', ' : ', около ') + time : '') : time ? 'около ' + time : 'любое время, подскажите свободное';
     var contact = (form.querySelector('input[name=contact]:checked') || {}).value || 'call';
+    var sum = calcSum();
     var lines = [
       'Здравствуйте! Хочу записаться в ' + form.getAttribute('data-company') + '.',
-      'Нужно: ' + svc.join(', '),
+      'Нужно: ' + picks().map(function (s) { return s.name + (s.price === null ? '' : ' (' + (s.from ? 'от ' : '') + money(s.price) + ')'); }).join(', '),
     ];
+    if (sum) lines.push('Предварительно: ' + sum.text);
     if (form.car.value.trim()) lines.push('Авто: ' + form.car.value.trim());
     lines.push('Когда удобно: ' + when);
     if (form.note.value.trim()) lines.push('Комментарий: ' + form.note.value.trim());

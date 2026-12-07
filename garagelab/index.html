@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=4439920b">
+<link rel="stylesheet" href="style.css?v=137c0c6d">
 <style>:root{--bg:#0b121c;--bg-2:#101a27;--card:#142131;--card-2:#1b2b3f;--line:rgba(148, 180, 220, .13);--text:#eef4fb;--muted:#8ea2b8;--text-2:#c3d0de;--accent:#2bc4e8;--accent-ink:#04202a;--accent-hover:#52d3f0;--hero-top:#0f1a28;--art:#2a3a4f;--art-dim:#1f2d3e;--dots:#2b3a4d;--stripe-1:#13202f;--stripe-2:#162435;--r:6px;--r-sm:4px;--accent-rgb:43, 196, 232;--accent-soft:rgba(43, 196, 232, .14);--top-bg:rgba(11, 18, 28, .92);--head:'Tektur', system-ui, sans-serif;--body:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;--head-w:700;--fit-k:0.7}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRepair","name":"GarageLab","address":{"@type":"PostalAddress","streetAddress":"ул. Островок, 10, корп. 1","addressLocality":"Гродно","addressCountry":"BY"},"geo":{"@type":"GeoCoordinates","latitude":53.696044,"longitude":23.881164},"telephone":"+375293565226","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Monday","opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Tuesday","opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Wednesday","opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Thursday","opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"10:00","closes":"20:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"14:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.1,"ratingCount":12}}</script>
 </head>
@@ -141,7 +141,8 @@
     <form class="bk" novalidate data-company="GarageLab" data-sms="+375293565226" data-wa="" data-phone="+375293565226">
       <fieldset class="bk__set">
         <legend class="bk__label">Что нужно</legend>
-        <div class="bk__chips"><label class="bk__chip"><input type="checkbox" name="svc" value="Замена ремня ГРМ" checked><span>Замена ремня ГРМ</span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена прокладки ГБЦ"><span>Замена прокладки ГБЦ</span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена тормозных колодок и дисков"><span>Замена тормозных колодок и дисков</span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена, ремонт тормозной магистрали"><span>Замена, ремонт тормозной магистрали</span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена масла"><span>Замена масла</span></label></div>
+        <div class="bk__chips"><label class="bk__chip"><input type="checkbox" name="svc" value="Замена ремня ГРМ" data-price="300" data-from="1" checked><span>Замена ремня ГРМ <small class="bk__price">· от 300 руб.</small></span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена прокладки ГБЦ" data-price="700" data-from="1"><span>Замена прокладки ГБЦ <small class="bk__price">· от 700 руб.</small></span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена тормозных колодок и дисков" data-price="60" data-from="1"><span>Замена тормозных колодок и дисков <small class="bk__price">· от 60 руб.</small></span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена, ремонт тормозной магистрали" data-price="100" data-from="1"><span>Замена, ремонт тормозной магистрали <small class="bk__price">· от 100 руб.</small></span></label><label class="bk__chip"><input type="checkbox" name="svc" value="Замена масла" data-price="40" data-from="1"><span>Замена масла <small class="bk__price">· от 40 руб.</small></span></label></div>
+        <p class="bk__sum" data-sum hidden></p>
       </fieldset>
       <label class="bk__field"><span class="bk__label">Автомобиль</span><input name="car" maxlength="120" placeholder="Например: Passat B6, 2008" autocomplete="off"></label>
       <fieldset class="bk__set">
@@ -191,6 +192,6 @@
   </div>
 </dialog>
 <script>window.HOURS={"mon":["10:00","20:00"],"tue":["10:00","20:00"],"wed":["10:00","20:00"],"thu":["10:00","20:00"],"fri":["10:00","20:00"],"sat":["10:00","14:00"],"sun":"closed"};</script>
-<script src="main.js?v=4439920b" defer></script>
+<script src="main.js?v=137c0c6d" defer></script>
 </body>
 </html>
