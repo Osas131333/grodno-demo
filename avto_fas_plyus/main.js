@@ -103,8 +103,19 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="#booking"]');
-    if (a) openBk(e);
+    if (!a) return;
+    var svc = a.getAttribute('data-svc');
+    if (svc) [].forEach.call(form.querySelectorAll('input[name=svc]'), function (c) { c.checked = c.value === svc; });
+    openBk(e);
   });
+  // Карточка на первом экране: «открыто сейчас / откроется…» из того же расчёта по часам
+  var next = document.querySelector('[data-next-open]');
+  var badge = document.querySelector('[data-open-badge]');
+  if (next && badge && !badge.hidden) {
+    next.textContent = badge.querySelector('span').textContent;
+    next.className += badge.classList.contains('is-open') ? ' is-open' : ' is-closed';
+    next.hidden = false;
+  }
   dlg.addEventListener('click', function (e) {
     if (e.target === dlg || (e.target.closest && e.target.closest('[data-bk-close]'))) dlg.close ? dlg.close() : dlg.removeAttribute('open');
   });
