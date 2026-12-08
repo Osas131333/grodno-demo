@@ -84,7 +84,7 @@ svg { flex: none; }
 .eyebrow { font: 500 13px/1.4 var(--m); color: var(--on-ink-2); margin: 0 0 22px; }
 .h1 { font-weight: 800; font-size: clamp(42px, 13vw, 108px); line-height: .93; letter-spacing: -.048em; margin: 0; text-wrap: balance; }
 .h1__name { display: block; font-size: max(.34em, 20px); line-height: 1.1; letter-spacing: -.03em; color: var(--sig); margin-bottom: .35em; }
-.h1 em { font-style: normal; color: var(--ink); background: var(--on-ink); padding: 0 .12em; border-radius: .12em; }
+.h1 em { font-style: normal; color: var(--sig); }
 .lede { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; color: var(--on-ink-2); max-width: 34em; margin: 26px 0 0; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .hero__cta .btn { flex: 1 1 auto; }
