@@ -94,7 +94,7 @@
     var sm = $('[data-cart-sum]');
     if (sm) { sm.hidden = !t.priced; sm.querySelector('b').textContent = (t.from ? 'от ' : '') + fmt(t.s) + ' руб.'; }
     var note = $('[data-cart-note]');
-    if (note) note.hidden = !t.free;
+    if (note) note.hidden = !t.free || !t.priced;
     var dc = $('[data-dock-count]');
     if (dc) { dc.hidden = !n; dc.textContent = n; }
     // запись: выбранные работы чипами

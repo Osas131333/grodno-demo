@@ -1,0 +1,272 @@
+/* @fonts family=Geologica:wght@300..700&family=IBM+Plex+Mono:wght@400;500 @color #101414 @mark #f4f6f5,#101414,#bd0f6e */
+/* Тема «vernier» — светлая техническая лаборатория. Бумага-миллиметровка, шкалы и точные подписи,
+   один сигнальный цвет — пурпур осциллографа. Тёмным остаётся только «экран прибора» (смета) и плашка демо.
+   Подключается после premium/style.css, на <body> класс t-vernier. */
+
+:root {
+  --ink: #e9edeb;
+  --ink-2: #f7f8f7;
+  --ink-3: #ffffff;
+  --paper: #f7f8f7;
+  --paper-2: #e9edeb;
+  --paper-3: #d3d9d7;
+  --on-ink: #101414;
+  --on-ink-2: #4d5655;
+  --on-paper: #101414;
+  --on-paper-2: #4d5655;
+  --line-ink: rgba(16, 20, 20, .15);
+  --line-paper: rgba(16, 20, 20, .13);
+  --sig: #bd0f6e;
+  --sig-2: #9c0b5a;
+  --sig-ink: #ffffff;
+  --ok: #0c8a4c;
+  --f: 'Geologica', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --m: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --r: 6px;
+  --r-lg: 10px;
+  /* своё для темы */
+  --card: #ffffff;
+  --rule: #101414;
+  --scr: #121616;
+  --on-scr: #e8eeec;
+  --on-scr-2: #9aa5a3;
+  --line-scr: rgba(232, 238, 236, .14);
+  --grid-major: rgba(16, 20, 20, .085);
+  --grid-minor: rgba(16, 20, 20, .04);
+}
+
+.t-vernier { font-feature-settings: normal; }
+.t-vernier ::selection { background: var(--sig); color: #fff; }
+
+/* шкала-линейка: короткие риски через 8px, длинные через 40px */
+.t-vernier .hero::after,
+.t-vernier .fact__big::after {
+  background:
+    repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 40px) left bottom / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgba(16, 20, 20, .42) 0 1px, transparent 1px 8px) left bottom / 100% 50% no-repeat;
+}
+
+/* ---------- плашка, кнопки, шапка ---------- */
+.t-vernier .demo { background: var(--scr); color: var(--on-scr); font: 400 12px/1.4 var(--m); padding: 8px 14px; }
+
+.t-vernier .btn { border-radius: var(--r); font-weight: 500; letter-spacing: -.005em; }
+.t-vernier .btn--sig:hover { background: var(--sig-2); }
+.t-vernier .btn--line { border-color: rgba(16, 20, 20, .24); background: rgba(255, 255, 255, .55); }
+.t-vernier .btn--line:hover { border-color: var(--rule); background: #fff; }
+.t-vernier .btn--ink:hover { background: #2a3131; }
+
+.t-vernier .hd { background: rgba(247, 248, 247, .9); border-bottom-color: var(--line-ink); }
+.t-vernier .logo { font-weight: 700; font-size: 18px; letter-spacing: -.025em; }
+.t-vernier .hd__tel { font-size: 13.5px; }
+.t-vernier .status { font-size: 12.5px; }
+.t-vernier .status.is-open i { box-shadow: none; }
+
+/* ---------- первый экран: миллиметровка и шкала ---------- */
+.t-vernier .hero { background: var(--paper); padding: 30px 0 64px; border-bottom: 1px solid var(--rule); }
+.t-vernier .hero::before {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  opacity: 1;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .3) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .3) 100%);
+}
+.t-vernier .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; pointer-events: none; }
+/* лимб со шкалой — декоративный, без значений */
+.t-vernier .hero__text { position: relative; z-index: 1; }
+.t-vernier .hero__in::before {
+  content: ''; position: absolute; pointer-events: none; width: 300px; height: 300px; right: -150px; top: -84px; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='%23101414'%3E%3Ccircle cx='200' cy='200' r='199' stroke-opacity='.3'/%3E%3Ccircle cx='200' cy='200' r='186' stroke-width='12' stroke-opacity='.45' pathLength='360' stroke-dasharray='.35 2.65'/%3E%3Ccircle cx='200' cy='200' r='181' stroke-width='22' stroke-opacity='.75' pathLength='360' stroke-dasharray='.5 29.5'/%3E%3Ccircle cx='200' cy='200' r='132' stroke-opacity='.22'/%3E%3Ccircle cx='200' cy='200' r='66' stroke-opacity='.22'/%3E%3Cpath d='M200 0v400M0 200h400' stroke-opacity='.16'/%3E%3Ccircle cx='200' cy='200' r='4.5' fill='%23101414' stroke='none'/%3E%3Cpath d='M306 94 339 61' stroke='%23bd0f6e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (min-width: 980px) { .t-vernier .hero__in::before { width: 430px; height: 430px; right: -24px; top: -40px; opacity: 1; } }
+.t-vernier .eyebrow { font: 400 12.5px/1.5 var(--m); color: var(--on-ink-2); margin-bottom: 26px; }
+.t-vernier .h1 { font-weight: 600; font-size: clamp(36px, 10.2vw, 112px); line-height: .98; letter-spacing: -.045em; }
+.t-vernier .h1 em { font-weight: 300; color: var(--sig); letter-spacing: -.05em; }
+/* название — бирка образца */
+.t-vernier .h1__name { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin-bottom: 20px; padding: 9px 13px 9px 11px; font: 500 15px/1.1 var(--m); letter-spacing: 0; color: var(--on-ink); background: var(--card); border: 1px solid var(--rule); border-radius: 4px; }
+.t-vernier .h1__name::before { content: ''; flex: none; width: 9px; height: 9px; background: var(--sig); }
+.t-vernier .lede { color: var(--on-ink-2); font-size: clamp(17px, 2vw, 20px); margin-top: 24px; }
+.t-vernier .hero__cta { margin-top: 28px; gap: 10px; }
+/* цифры — табло прибора */
+.t-vernier .stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 36px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r-lg); }
+.t-vernier .stat { padding: 16px 16px 18px; }
+.t-vernier .stat + .stat { padding-left: 16px; border-left-color: var(--line-ink); }
+.t-vernier .stat b { font-weight: 300; font-size: clamp(44px, 12vw, 60px); letter-spacing: -.045em; line-height: .9; font-variant-numeric: tabular-nums; }
+.t-vernier .stat b small { color: var(--on-ink-2); font-weight: 400; }
+.t-vernier .stat span { font: 400 12px/1.45 var(--m); color: var(--on-ink-2); margin-top: 10px; }
+.t-vernier .stat:only-child { display: flex; align-items: center; gap: 18px; }
+.t-vernier .stat:only-child span { margin-top: 0; padding-left: 18px; border-left: 1px solid var(--line-ink); }
+.t-vernier a.stat:hover b { color: var(--sig); }
+@media (min-width: 980px) {
+  .t-vernier .hero { padding: 60px 0 96px; }
+  /* заголовок слева, справа — лимб и табло */
+  .t-vernier .hero__text { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); column-gap: 64px; }
+  .t-vernier .h1 { grid-column: 1; font-size: clamp(60px, 7vw, 104px); }
+  .t-vernier .stats { grid-row: 2 / span 3; }
+  .t-vernier .h1__name { font-size: 16px; margin-bottom: 26px; }
+  .t-vernier .stats { margin-top: 0; }
+  .t-vernier .stat { padding: 22px 22px 24px; }
+  .t-vernier .stat b { font-size: clamp(56px, 5vw, 76px); }
+  .t-vernier .stat span { font-size: 12.5px; }
+}
+
+/* ---------- секции ---------- */
+.t-vernier .sec--paper { background: var(--paper); }
+.t-vernier .sec--ink { background: var(--ink); }
+.t-vernier .kicker { display: flex; align-items: center; gap: 12px; font: 500 12.5px/1 var(--m); color: var(--sig); }
+.t-vernier .kicker::after { content: ''; flex: 0 0 56px; height: 1px; background: currentColor; }
+.t-vernier .h2 { font-weight: 600; font-size: clamp(32px, 7.6vw, 70px); line-height: 1; letter-spacing: -.042em; }
+.t-vernier .h2__sub { font-weight: 300; }
+.t-vernier .sec__sub { font-size: 16.5px; }
+
+/* ---------- меню «что беспокоит» ---------- */
+.t-vernier .node { background: var(--card); border-color: var(--line-paper); border-radius: 8px; }
+.t-vernier .node:hover { border-color: var(--rule); }
+.t-vernier .node__t { font-weight: 600; letter-spacing: -.015em; }
+.t-vernier .node__n { font-size: 11px; }
+.t-vernier .node__p { font-size: 11.5px; }
+.t-vernier .node[aria-selected='true'] { background: var(--sig); border-color: var(--sig); color: #fff; }
+.t-vernier .node[aria-selected='true'] svg { stroke: #fff; }
+.t-vernier .node[aria-selected='true'] .node__n,
+.t-vernier .node[aria-selected='true'] .node__p { color: #fff; }
+.t-vernier .node.has-pick::after { border-radius: 1px; }
+.t-vernier .node[aria-selected='true'].has-pick::after { background: #fff; }
+@media (max-width: 559px) {
+  .t-vernier .node { padding: 12px 9px 11px; }
+  .t-vernier .node__t { font-size: 13px; letter-spacing: -.02em; hyphens: auto; -webkit-hyphens: auto; }
+}
+/* узкие телефоны: две колонки, чтобы длинные названия узлов не вылезали */
+@media (max-width: 379px) { .t-vernier .nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-vernier .node { min-height: 104px; } .t-vernier .node__t { font-size: 14px; } }
+@media (min-width: 1100px) { .t-vernier .node { border-radius: 10px; } .t-vernier .node__p { font-size: 12.5px; } }
+
+.t-vernier .sys { background: var(--card); border-radius: var(--r-lg); border-color: var(--line-paper); }
+.t-vernier .sys__n { font-size: 12.5px; }
+.t-vernier .sys__title { font-weight: 600; letter-spacing: -.03em; }
+.t-vernier .opt__box { border-radius: 3px; border-width: 1.5px; }
+.t-vernier .opt__name { font-weight: 500; }
+.t-vernier .opt__price { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.t-vernier .opt__info summary::before { border-radius: 3px; border-color: rgba(16, 20, 20, .25); }
+.t-vernier .sys__sub { font-size: 12px; }
+.t-vernier .tag { border-radius: 4px; background: var(--card); border-color: rgba(16, 20, 20, .2); }
+.t-vernier .tag:hover { border-color: var(--rule); }
+.t-vernier .tag[aria-pressed='true'] { background: var(--sig); border-color: var(--sig); color: #fff; }
+
+/* смета — тёмный экран прибора */
+.t-vernier .cart { background: var(--scr); color: var(--on-scr); border-radius: var(--r-lg); }
+.t-vernier .cart__head { color: var(--on-scr-2); font-size: 12.5px; }
+.t-vernier .cart__head b { color: var(--on-scr); }
+.t-vernier .cart__list li { border-top-color: var(--line-scr); }
+.t-vernier .cart__list li b { color: var(--on-scr-2); font-size: 13px; }
+.t-vernier .cart__list li button { color: var(--on-scr-2); }
+.t-vernier .cart__list li button:hover { color: #fff; }
+.t-vernier .cart__sum { border-top-color: rgba(232, 238, 236, .4); }
+.t-vernier .cart__sum span { color: var(--on-scr-2); }
+.t-vernier .cart__sum b { font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.t-vernier .cart__note { color: var(--on-scr-2); }
+.t-vernier .cart .btn--sig:hover { background: #d6177f; }
+
+/* ---------- факты ---------- */
+.t-vernier .facts { background: var(--line-ink); border-color: var(--line-ink); border-radius: var(--r-lg); }
+.t-vernier .fact { background: var(--card); }
+.t-vernier .fact__big { position: relative; font-weight: 300; font-size: clamp(72px, 19vw, 136px); letter-spacing: -.055em; padding-bottom: 26px; margin-bottom: 22px; font-variant-numeric: tabular-nums; }
+.t-vernier .fact__big::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; }
+.t-vernier .fact__title { font-weight: 600; line-height: 1.25; }
+.t-vernier .meters i { height: 6px; border-radius: 0; background: var(--paper-3); }
+.t-vernier .meters i::after { background: var(--sig); }
+.t-vernier .meters b { font-size: 12.5px; }
+
+/* ---------- прайс ---------- */
+.t-vernier .fc { border-radius: 12px; }
+.t-vernier .fc--ink { background: var(--card); color: var(--on-paper); border: 1px solid var(--rule); }
+.t-vernier .fc--sig { background: var(--sig); color: #fff; }
+.t-vernier .fc__mark { stroke-width: 1; opacity: .13; }
+.t-vernier .fc__top { opacity: 1; font-size: 12px; }
+.t-vernier .fc--ink .fc__top { color: var(--on-paper-2); }
+.t-vernier .fc__name { font-weight: 600; }
+.t-vernier .fc__price { flex-wrap: wrap; row-gap: 8px; }
+.t-vernier .fc__price b { font-weight: 300; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+@media (max-width: 619px) { .t-vernier .fc__price b { font-size: clamp(84px, 26vw, 120px); } }
+.t-vernier .fc__price small, .t-vernier .fc__price span { font-size: 13.5px; }
+.t-vernier .fc__chips li { border-radius: 4px; opacity: 1; }
+.t-vernier .tp { border-radius: var(--r); font-weight: 500; }
+.t-vernier .fc--ink .tp { border-color: rgba(16, 20, 20, .3); }
+.t-vernier .fc--ink .tp:hover { border-color: var(--rule); }
+.t-vernier .fc--ink .tp[aria-pressed='true'] { background: var(--on-paper); color: var(--paper); border-color: var(--on-paper); }
+.t-vernier .fc--sig .tp[aria-pressed='true'] { background: #fff; color: var(--sig); border-color: #fff; }
+.t-vernier .fc--sig .btn--ink { background: #fff; color: var(--sig); }
+.t-vernier .fc--sig .btn--ink:hover { background: #f6e3ed; }
+
+.t-vernier .tile { background: var(--card); border-radius: var(--r-lg); border-color: var(--line-paper); }
+.t-vernier .tile:hover { border-color: var(--rule); }
+.t-vernier .tile:has([aria-pressed='true']) { border-color: var(--sig); box-shadow: inset 0 0 0 1px var(--sig); }
+.t-vernier .tile__sys { font-size: 11.5px; }
+.t-vernier .tile__name { font-weight: 600; }
+.t-vernier .tile__price b { font-weight: 300; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.t-vernier .pick { border-radius: var(--r); border-color: rgba(16, 20, 20, .25); }
+.t-vernier .pick:hover { border-color: var(--rule); }
+.t-vernier .pick[aria-pressed='true'] { background: var(--sig); border-color: var(--sig); color: #fff; }
+
+/* условия — строка паспорта прибора */
+.t-vernier .terms { background: var(--card); color: var(--on-paper); border: 1px solid var(--line-paper); border-top: 2px solid var(--rule); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.t-vernier .terms div + div { border-color: var(--line-paper); }
+.t-vernier .terms dt { color: var(--on-paper-2); font-size: 12px; }
+.t-vernier .terms dd { font-weight: 600; }
+.t-vernier .terms dd.terms__note { color: var(--on-paper-2); font-weight: 400; }
+
+/* ---------- фото, отзывы ---------- */
+.t-vernier .reel { scrollbar-color: var(--paper-3) transparent; }
+.t-vernier .reel__item img { border-radius: 8px; background: var(--paper-3); filter: saturate(.9) contrast(1.03); }
+.t-vernier .quote { background: var(--card); border-radius: var(--r-lg); border-color: var(--line-paper); }
+.t-vernier .quote blockquote { font-weight: 400; letter-spacing: -.02em; }
+.t-vernier .stars { letter-spacing: 3px; }
+
+/* ---------- контакты, вопросы, подвал ---------- */
+.t-vernier .ct__tel { font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-vernier .hours li { align-items: baseline; gap: 16px; }
+.t-vernier .hours li b { font-size: 14px; text-align: right; }
+.t-vernier .chip { border-radius: var(--r); background: var(--card); border-color: rgba(16, 20, 20, .2); font-weight: 500; }
+.t-vernier .chip:hover { border-color: var(--rule); }
+.t-vernier .ct__map iframe { border: 1px solid var(--line-paper); border-radius: var(--r-lg); }
+.t-vernier .ct__photo img { border-radius: var(--r); }
+.t-vernier .qa summary { font-weight: 500; }
+.t-vernier .qa summary i { border-radius: 4px; border-color: rgba(16, 20, 20, .25); }
+.t-vernier .qa[open] summary i { background: var(--sig); border-color: var(--sig); color: #fff; }
+.t-vernier .ft { border-top: 1px solid var(--rule); color: var(--on-ink-2); }
+.t-vernier .ft__name { font-weight: 600; letter-spacing: -.05em; }
+
+.t-vernier .dock { background: rgba(247, 248, 247, .94); border-top-color: var(--line-ink); }
+.t-vernier .dock .btn--line { background: #fff; }
+.t-vernier .dock .btn b { background: #fff; color: var(--sig); }
+
+/* ---------- окно записи ---------- */
+.t-vernier .bkm { background: var(--paper); color: var(--on-paper); }
+.t-vernier .bkm::backdrop { background: rgba(16, 20, 20, .5); }
+.t-vernier .bkm__head { background: var(--paper); border-bottom-color: var(--rule); }
+.t-vernier .bkm__title { font-weight: 600; letter-spacing: -.035em; }
+.t-vernier .bkm__close { border-radius: var(--r); border-color: rgba(16, 20, 20, .24); }
+.t-vernier .bkm__close:hover { border-color: var(--rule); }
+@media (min-width: 700px) {
+  .t-vernier .bkm { background: var(--paper); border-color: var(--rule); border-radius: 12px; }
+  .t-vernier .bkm__head { background: var(--paper); }
+}
+.t-vernier .bk__step legend { font-weight: 600; }
+.t-vernier .bk__step legend i { border-radius: 4px; color: #fff; }
+.t-vernier .bk__chip { border-radius: var(--r); background: var(--on-paper); color: var(--paper); font-weight: 500; }
+.t-vernier .bk__chip small { color: #b3bdbb; }
+.t-vernier .bk__chip button { color: var(--paper); }
+.t-vernier .bk__chip button:hover { background: rgba(255, 255, 255, .14); }
+.t-vernier .sel select, .t-vernier .fld input, .t-vernier .fld textarea { border-radius: var(--r); background-color: #fff; border-color: rgba(16, 20, 20, .22); color: var(--on-paper); }
+.t-vernier .fld input:focus, .t-vernier .fld textarea:focus, .t-vernier .sel select:focus { border-color: var(--sig); box-shadow: inset 0 0 0 1px var(--sig); }
+.t-vernier .fld input::placeholder, .t-vernier .fld textarea::placeholder { color: #6c7473; }
+.t-vernier .sel select option, .t-vernier .sel select optgroup { background: #fff; color: var(--on-paper); }
+.t-vernier .seg span { border-radius: var(--r); background: #fff; border-color: rgba(16, 20, 20, .22); }
+.t-vernier .seg input:checked + span { background: var(--on-paper); color: var(--paper); border-color: var(--on-paper); }
+.t-vernier .day { border-radius: var(--r); background: #fff; border-color: rgba(16, 20, 20, .22); }
+.t-vernier .day:disabled { background: transparent; }
+.t-vernier .day[aria-checked='true'] { background: var(--sig); border-color: var(--sig); color: #fff; }
+.t-vernier .day[aria-checked='true'] small { color: #fff; }
+.t-vernier .slot { border-radius: var(--r); background: #fff; border-color: rgba(16, 20, 20, .22); font-size: 14px; }
+.t-vernier .slot[aria-checked='true'] { background: var(--on-paper); color: var(--paper); border-color: var(--on-paper); }
+.t-vernier .bk__err { color: #b42318; }
+.t-vernier .ticket__text { background: #fff; color: var(--on-paper); border: 1px solid var(--line-ink); border-top: 2px solid var(--rule); border-radius: 0 0 var(--r) var(--r); font-size: 13.5px; }
