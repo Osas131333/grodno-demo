@@ -100,16 +100,17 @@ svg { flex: none; }
 a.stat:hover b { color: var(--sig); }
 
 /* панель стенда */
-.hero__panel { margin: 0; width: 100%; max-width: 560px; background: var(--ink-2); border: 1px solid var(--line-ink); border-radius: var(--r-lg); overflow: hidden; align-self: center; }
-.panel__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line-ink); font: 500 12.5px/1.3 var(--m); color: var(--on-ink-2); }
-.panel__top b { font: 600 15px var(--m); color: var(--on-ink); white-space: nowrap; }
-.panel__foot { margin: 0; padding: 14px 18px; border-top: 1px solid var(--line-ink); font: 400 12.5px/1.4 var(--m); color: var(--on-ink-2); }
-.panel__img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 52%; filter: saturate(.9) contrast(1.04); }
-@media (min-width: 980px) { .panel__img { aspect-ratio: 4 / 5; object-position: 50% 45%; } }
 @media (min-width: 980px) {
   .hero { padding: 72px 0 88px; }
-  .hero__in { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: 56px; align-items: end; }
-  .h1 { font-size: clamp(56px, 7.4vw, 116px); }
+  /* первый экран без картинки: заголовок на всю ширину, ниже — текст с кнопками слева и цифры справа */
+  .hero__text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: end; }
+  .eyebrow, .h1 { grid-column: 1 / -1; }
+  .h1 { font-size: clamp(64px, 9.2vw, 150px); }
+  .lede { grid-column: 1; }
+  .hero__cta { grid-column: 1; }
+  .stats { grid-column: 2; grid-row: 3 / span 2; margin-top: 0; align-self: end; }
+  .stat b { font-size: clamp(44px, 4.6vw, 68px); }
+  .stat span { font-size: 14px; }
 }
 
 /* ---------- секции ---------- */
