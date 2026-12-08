@@ -116,6 +116,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-pick]');
     if (b) { toggle(b.getAttribute('data-pick')); }
+    var g = e.target.closest && e.target.closest('[data-pick-go]');
+    if (g) toggle(g.getAttribute('data-pick-go'), true);
   });
 
   /* ---------- узлы на схеме ---------- */
@@ -131,7 +133,7 @@
   if (RS.systems.length) {
     select(RS.systems[0]);
     $$('.cfg__tab').forEach(function (t, i, all) {
-      t.addEventListener('click', function () { select(t.getAttribute('data-sys')); });
+      t.addEventListener('click', function () { select(t.getAttribute('data-sys'), true); });
       t.addEventListener('keydown', function (e) {
         var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!k) return;
