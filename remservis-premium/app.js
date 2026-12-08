@@ -101,7 +101,7 @@
     var box = $('[data-bk-picked]');
     if (box) {
       box.innerHTML = '';
-      if (!n) { var p = document.createElement('p'); p.className = 'bk__empty'; p.textContent = 'Отметьте работы выше или выберите здесь.'; box.appendChild(p); }
+      if (!n) { var p = document.createElement('p'); p.className = 'bk__empty'; p.textContent = 'Выберите работу из списка.'; box.appendChild(p); }
       picked.forEach(function (id) {
         var it = RS.items[id], c = document.createElement('span'); c.className = 'bk__chip';
         c.appendChild(document.createTextNode(it.name));
@@ -142,6 +142,33 @@
   }
 
   /* ---------- запись ---------- */
+  /* ---------- окно записи поверх сайта ---------- */
+  var dlg = $('#booking');
+  function openBooking() {
+    if (!dlg) return;
+    if (dlg.open) return;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    document.body.classList.add('bkm-open');
+    dlg.scrollTop = 0;
+  }
+  function closeBooking() {
+    if (!dlg) return;
+    if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); document.body.classList.remove('bkm-open'); }
+  }
+  if (dlg) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#booking"]');
+      if (!a) return;
+      e.preventDefault();
+      openBooking();
+    });
+    dlg.addEventListener('close', function () { document.body.classList.remove('bkm-open'); });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg || (e.target.closest && e.target.closest('[data-bkm-close]'))) closeBooking();
+    });
+    if (location.hash === '#booking') openBooking();
+  }
+
   var form = $('[data-bk]');
   if (form) {
     var ticket = $('[data-bk-ticket]'), err = $('.bk__err', form);
@@ -225,7 +252,7 @@
       });
       ticket.hidden = false; form.hidden = true;
       ticket.focus({ preventScroll: true });
-      ticket.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (dlg) dlg.scrollTop = 0;
     });
     function copy(then) {
       var text = $('[data-bk-text]').textContent;
@@ -241,7 +268,7 @@
       ticket.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('[data-copy], [data-send=viber], [data-send=telegram], [data-bk-edit]');
         if (!t) return;
-        if (t.hasAttribute('data-bk-edit')) { ticket.hidden = true; form.hidden = false; form.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        if (t.hasAttribute('data-bk-edit')) { ticket.hidden = true; form.hidden = false; if (dlg) dlg.scrollTop = 0; return; }
         if (t.hasAttribute('data-copy')) { copy(); return; }
         copy(); // в Viber/Telegram текст не всегда подставляется сам — кладём его в буфер обмена
       });
@@ -257,7 +284,6 @@
       dock.classList.toggle('is-on', !vis.hero && !vis.booking);
     }, { threshold: 0 });
     var heroCta = $('.hero__cta'); if (heroCta) { heroCta.id = heroCta.id || 'hero-cta'; io.observe(heroCta); }
-    var bk = $('#booking'); if (bk) io.observe(bk);
   }
 
   /* ---------- появление при прокрутке ---------- */
