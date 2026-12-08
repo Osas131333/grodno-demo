@@ -313,6 +313,7 @@ body.bkm-open { overflow: hidden; }
 .fld input:focus, .fld textarea:focus, .sel select:focus { border-color: var(--on-ink-2); outline: none; }
 .fld input::placeholder, .fld textarea::placeholder { color: #5f5b55; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.fld + .seg { margin-top: 16px; }
 .seg label { position: relative; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-ink); font-size: 15px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }

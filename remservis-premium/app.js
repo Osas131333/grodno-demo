@@ -229,10 +229,20 @@
         lines.push('Когда: ' + WD[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + (chosen.time ? ', ' + chosen.time : ', время любое'));
       }
       if (v('name')) lines.push('Имя: ' + v('name'));
+      if (v('phone')) lines.push('Телефон: ' + fmtTel(v('phone')));
       lines.push('Связь: ' + (REPLY[v('reply')] || REPLY.call));
       if (v('note')) lines.push('Комментарий: ' + v('note'));
       return lines.join('\n');
     }
+    // +375 29 123-45-67 из «291234567», «80291234567», «375291234567»; иной номер оставляем как ввели
+    function fmtTel(raw) {
+      var d = String(raw || '').replace(/\D/g, '');
+      if (/^80\d{9}$/.test(d)) d = '375' + d.slice(2);
+      if (/^\d{9}$/.test(d)) d = '375' + d;
+      if (/^375\d{9}$/.test(d)) return '+375 ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + '-' + d.slice(8, 10) + '-' + d.slice(10);
+      return String(raw || '').trim();
+    }
+    if (form.elements.phone) form.elements.phone.addEventListener('blur', function () { this.value = fmtTel(this.value); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = String(form.elements.note.value || '').trim();
@@ -240,6 +250,15 @@
         err.hidden = false; err.textContent = 'Отметьте хотя бы одну работу или опишите, что случилось, в комментарии.';
         if (add) add.focus();
         return;
+      }
+      var tel = form.elements.phone;
+      if (tel) {
+        tel.value = fmtTel(tel.value);
+        if (tel.value.replace(/\D/g, '').length < 9) {
+          err.hidden = false; err.textContent = 'Укажите номер телефона, чтобы сервис мог с вами связаться.';
+          tel.focus();
+          return;
+        }
       }
       err.hidden = true;
       var text = compose();
