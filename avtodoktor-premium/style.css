@@ -416,7 +416,8 @@ body.bkm-open { overflow: hidden; }
 
 /* ---------- подвал и нижняя панель ---------- */
 .ft { padding: 56px 0 120px; border-top: 1px solid var(--line-ink); color: var(--on-ink-2); font-size: 14px; }
-.ft__name { display: flex; align-items: center; gap: 12px; color: var(--on-ink); font-weight: 800; font-size: clamp(40px, 10vw, 96px); letter-spacing: -.05em; margin: 0 0 28px; line-height: 1; }
+.ft__name { display: flex; align-items: center; gap: 12px; color: var(--on-ink); font-weight: 800; font-size: clamp(40px, 10vw, 96px); letter-spacing: -.05em; margin: 0 0 28px; line-height: 1; max-width: 100%; }
+.ft__name--long { font-size: clamp(26px, 7.2vw, 96px); }
 .ft__name .mark { width: .7em; height: .7em; }
 .ft__cols { display: grid; gap: 10px; max-width: 760px; }
 .ft__cols p { margin: 0; }
