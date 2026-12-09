@@ -138,6 +138,7 @@ a.stat:hover b { color: var(--sig); }
 /* ---------- меню ремонта ---------- */
 .cfg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .cfg__visual { min-width: 0; }
+.cfg--solo { max-width: 760px; }
 .nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .node { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 118px; padding: 14px 12px 12px; border-radius: 18px; border: 1px solid var(--line-paper); background: #fbfaf7; color: var(--on-paper); text-align: left; cursor: pointer; transition: background .25s, color .25s, border-color .25s, transform .35s var(--ease); }
 .node:hover { border-color: rgba(19, 19, 19, .35); transform: translateY(-2px); }
@@ -446,3 +447,6 @@ body.bkm-open { overflow: hidden; }
   .tile__price b { font-size: 40px; }
   .fc { min-height: 0; }
 }
+
+/* один узел: меню плиток скрыто, панель и список — в одну колонку */
+.cfg.cfg--solo { grid-template-columns: minmax(0, 1fr); }
